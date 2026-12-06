@@ -17,22 +17,35 @@ const authGate = document.createElement('section');
 authGate.className = 'firebase-auth-gate';
 authGate.setAttribute('aria-labelledby', 'firebase-auth-title');
 authGate.innerHTML = `
-    <h1 id="firebase-auth-title">Sign in to To-Do</h1>
-    <p>Your tasks are private to your Google account.</p>
-    <button class="google-sign-in-btn" type="button">Continue with Google</button>
-    <p class="firebase-auth-error" role="status" aria-live="polite"></p>
+    <h1 id="firebase-auth-title">Checking your sign-in...</h1>
+    <p class="firebase-auth-loading" role="status" aria-live="polite">Restoring your account.</p>
+    <p class="firebase-auth-description" hidden>Your tasks are private to your Google account.</p>
+    <button class="google-sign-in-btn" type="button" hidden>Continue with Google</button>
+    <p class="firebase-auth-error" role="status" aria-live="polite" hidden></p>
 `;
 
 const signInButton = authGate.querySelector('.google-sign-in-btn');
+const authTitle = authGate.querySelector('#firebase-auth-title');
+const authLoading = authGate.querySelector('.firebase-auth-loading');
+const authDescription = authGate.querySelector('.firebase-auth-description');
 const authError = authGate.querySelector('.firebase-auth-error');
+const showSignIn = () => {
+    authTitle.textContent = 'Sign in to To-Do';
+    authLoading.hidden = true;
+    authDescription.hidden = false;
+    signInButton.hidden = false;
+};
+
 signInButton.addEventListener('click', async () => {
     signInButton.disabled = true;
     authError.textContent = '';
+    authError.hidden = true;
     try {
         await window.firebaseAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
     } catch (error) {
         console.error('Could not sign in with Google:', error);
         authError.textContent = error.message || 'Google sign-in failed. Please try again.';
+        authError.hidden = false;
     } finally {
         signInButton.disabled = false;
     }
@@ -79,11 +92,16 @@ window.firebaseAuth.onAuthStateChanged(user => {
     } else {
         if (window.todoTaskStore) window.todoTaskStore.setUser(null);
         document.body.dataset.authenticated = 'false';
+        showSignIn();
         authGate.hidden = false;
         if (appContainer) appContainer.hidden = true;
         window.dispatchEvent(new CustomEvent('firebase-auth-state', { detail: { user: null } }));
     }
 }, error => {
     console.error('Could not restore Firebase authentication:', error);
+    showSignIn();
     authError.textContent = error.message || 'Could not restore your sign-in. Please refresh.';
+    authError.hidden = false;
+    authGate.hidden = false;
+    if (appContainer) appContainer.hidden = true;
 });
