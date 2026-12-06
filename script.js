@@ -52,7 +52,9 @@ if (themeToggleBtn) {
 
 // 1. Fetch tasks
 async function fetchTasks() {
-    currentTasksData = todoTaskStore.getTasks().filter(task => task.task_bucket === 'active' && !task.deleted_at && !task._pendingDeleteForever);
+    if (fetchTasksPromise) return fetchTasksPromise;
+
+    currentTasksData = getActiveTasks();
     renderTasks(currentTasksData);
     checkDueDateReminders();
 
@@ -60,7 +62,6 @@ async function fetchTasks() {
         updateSyncStatus();
         return;
     }
-    if (fetchTasksPromise) return fetchTasksPromise;
 
     fetchTasksPromise = (async () => {
         updateSyncStatus(null, true);
@@ -73,7 +74,7 @@ async function fetchTasks() {
             updateSyncStatus(syncResult.error);
         } catch (error) {
             console.error('Could not refresh tasks from Firebase:', error);
-            currentTasksData = todoTaskStore.getTasks().filter(task => task.task_bucket === 'active' && !task.deleted_at && !task._pendingDeleteForever);
+            currentTasksData = getActiveTasks();
             renderTasks(currentTasksData);
             updateSyncStatus(syncResult.error || error);
         }
@@ -271,6 +272,12 @@ function updateNaturalDatePreview() {
 
     naturalDatePreview.textContent = `Due date detected: ${formatDate(parsedDateISO)}. This date will be used for reminders.`;
     naturalDatePreview.hidden = false;
+}
+
+function getActiveTasks() {
+    return todoTaskStore.getTasks().filter(task =>
+        task.task_bucket === 'active' && !task.deleted_at && !task._pendingDeleteForever
+    );
 }
 
 taskInput.addEventListener('input', updateNaturalDatePreview);
@@ -555,7 +562,13 @@ if (taskInput) {
 window.addEventListener('online', fetchTasks);
 window.addEventListener('offline', () => updateSyncStatus());
 window.addEventListener('storage', event => {
-    if (event.key?.startsWith('todo-task-cache-firebase-v1-')) fetchTasks();
+    const user = window.firebaseCurrentUser;
+    if (!user || event.key !== `todo-task-cache-firebase-v1-${user.uid}`) return;
+
+    currentTasksData = getActiveTasks();
+    renderTasks(currentTasksData);
+    checkDueDateReminders();
+    updateSyncStatus();
 });
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && navigator.onLine) fetchTasks();
