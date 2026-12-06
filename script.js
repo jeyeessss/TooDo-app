@@ -64,15 +64,15 @@ async function fetchTasks() {
 
     fetchTasksPromise = (async () => {
         updateSyncStatus(null, true);
-        const syncResult = await todoTaskStore.syncPending(supabaseClient);
+        const syncResult = await todoTaskStore.syncPending();
         try {
-            const allTasks = await todoTaskStore.fetchRemote(supabaseClient);
+            const allTasks = await todoTaskStore.fetchRemote();
             currentTasksData = allTasks.filter(task => task.task_bucket === 'active' && !task.deleted_at && !task._pendingDeleteForever);
             renderTasks(currentTasksData);
             checkDueDateReminders();
             updateSyncStatus(syncResult.error);
         } catch (error) {
-            console.error('Could not refresh tasks from Supabase:', error);
+            console.error('Could not refresh tasks from Firebase:', error);
             currentTasksData = todoTaskStore.getTasks().filter(task => task.task_bucket === 'active' && !task.deleted_at && !task._pendingDeleteForever);
             renderTasks(currentTasksData);
             updateSyncStatus(syncResult.error || error);
@@ -93,7 +93,7 @@ function updateSyncStatus(error = null, syncing = false) {
     } else if (syncing) {
         syncStatus.textContent = 'Syncing…';
     } else if (error) {
-        const detail = error.message || error.code || 'Unknown Supabase error';
+        const detail = error.message || error.code || 'Unknown Firebase error';
         syncStatus.textContent = `Sync failed: ${detail}`;
         syncStatus.title = error.details || error.hint || detail;
         syncStatus.dataset.syncError = 'true';
@@ -298,6 +298,7 @@ async function addTask() {
             deleted_at: null,
             task_bucket: 'active'
         });
+    if (!newTask) return;
     currentTasksData = [newTask, ...currentTasksData];
     renderTasks(currentTasksData);
     taskInput.value = '';
@@ -554,7 +555,7 @@ if (taskInput) {
 window.addEventListener('online', fetchTasks);
 window.addEventListener('offline', () => updateSyncStatus());
 window.addEventListener('storage', event => {
-    if (event.key === 'todo-task-cache-v1') fetchTasks();
+    if (event.key?.startsWith('todo-task-cache-firebase-v1-')) fetchTasks();
 });
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && navigator.onLine) fetchTasks();
@@ -563,12 +564,19 @@ setInterval(() => {
     if (navigator.onLine) fetchTasks();
 }, 30000);
 
-// Real-time synchronization subscription
-supabaseClient
-    .channel('public:tasks')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, () => {
-        fetchTasks();
-    })
-    .subscribe();
+let unsubscribeRemoteTasks = null;
+function handleFirebaseAuthState(user) {
+    if (unsubscribeRemoteTasks) unsubscribeRemoteTasks();
+    unsubscribeRemoteTasks = null;
+    if (!user) {
+        currentTasksData = [];
+        renderTasks(currentTasksData);
+        updateSyncStatus();
+        return;
+    }
+    fetchTasks();
+    unsubscribeRemoteTasks = todoTaskStore.subscribeRemote(fetchTasks);
+}
 
-fetchTasks();
+window.addEventListener('firebase-auth-state', event => handleFirebaseAuthState(event.detail.user));
+if (window.firebaseCurrentUser) handleFirebaseAuthState(window.firebaseCurrentUser);

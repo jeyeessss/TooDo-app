@@ -1,10 +1,12 @@
 (() => {
-    const storageKey = 'todo-task-cache-v1';
     const taskFields = ['task', 'is_completed', 'priority', 'started_at', 'due_date', 'finished_at', 'deleted_at', 'task_bucket'];
+    let currentUser = null;
+    let storageKey = null;
     let syncPromise = null;
     let storageAvailable = true;
 
     function readTasks() {
+        if (!storageKey) return [];
         try {
             const stored = localStorage.getItem(storageKey);
             const tasks = stored ? JSON.parse(stored) : [];
@@ -19,6 +21,7 @@
     }
 
     function writeTasks(tasks) {
+        if (!storageKey) return false;
         try {
             localStorage.setItem(storageKey, JSON.stringify(tasks));
             storageAvailable = true;
@@ -87,6 +90,7 @@
     }
 
     function addTask(task) {
+        if (!currentUser) return null;
         const createdTask = {
             ...task,
             task_bucket: task.task_bucket || 'active',
@@ -100,6 +104,7 @@
     }
 
     function updateTask(task) {
+        if (!currentUser) return null;
         const updatedTask = {
             ...task,
             _syncState: task._localOnly ? 'pending_create' : 'pending_update'
@@ -109,6 +114,7 @@
     }
 
     function permanentlyDeleteTask(task) {
+        if (!currentUser) return;
         if (task._localOnly) {
             removeTask(task.id);
             return;
@@ -116,12 +122,12 @@
         updateTask({ ...task, _pendingDeleteForever: true });
     }
 
-    function mergeTaskData(latestTask, remoteTask, remoteId, sentPayload) {
+    function mergeTaskData(latestTask, remoteTask, sentPayload) {
         const latestPayload = taskPayload(latestTask);
         return {
             ...remoteTask,
             ...latestPayload,
-            id: remoteId,
+            id: latestTask.id,
             _localOnly: false,
             _pendingDeleteForever: Boolean(latestTask._pendingDeleteForever),
             _syncState: samePayload(latestPayload, sentPayload) && !latestTask._pendingDeleteForever
@@ -130,30 +136,38 @@
         };
     }
 
-    async function syncPending(client) {
-        if (!navigator.onLine) return { synced: 0, error: null };
+    function taskCollection() {
+        if (!currentUser) throw new Error('Sign in before accessing tasks.');
+        return window.firebaseDb.collection('users').doc(currentUser.uid).collection('tasks');
+    }
+
+    async function syncPending() {
+        if (!currentUser || !navigator.onLine) return { synced: 0, error: null };
         if (syncPromise) return syncPromise;
 
+        const userId = currentUser.uid;
+        const tasksCollection = taskCollection();
+        let synced = 0;
         syncPromise = (async () => {
-            let synced = 0;
             const pendingTasks = readTasks().filter(task => task._syncState && task._syncState !== 'synced');
 
             for (const task of pendingTasks) {
-                if (!navigator.onLine) break;
+                if (!navigator.onLine || !currentUser || currentUser.uid !== userId) break;
                 const latestTask = readTasks().find(candidate => String(candidate.id) === String(task.id));
                 if (!latestTask || latestTask._syncState === 'synced') continue;
 
+                const taskDocument = tasksCollection.doc(String(latestTask.id));
                 if (latestTask._pendingDeleteForever) {
                     if (latestTask._localOnly) {
                         removeTask(latestTask.id);
                         synced += 1;
                         continue;
                     }
-                    const { error } = await client.from('tasks')
-                        .delete()
-                        .eq('id', latestTask.id)
-                        .not('deleted_at', 'is', null);
-                    if (error) return { synced, error };
+                    await taskDocument.delete();
+                    if (!currentUser || currentUser.uid !== userId) {
+                        synced += 1;
+                        continue;
+                    }
                     removeTask(latestTask.id);
                     synced += 1;
                     continue;
@@ -161,25 +175,22 @@
 
                 const sentPayload = taskPayload(latestTask);
                 if (latestTask._localOnly) {
-                    const { data, error } = await client.from('tasks')
-                        .insert([sentPayload])
-                        .select('*')
-                        .single();
-                    if (error) return { synced, error };
-
-                    const currentTask = readTasks().find(candidate => String(candidate.id) === String(task.id));
-                    if (currentTask) {
-                        replaceTask(task.id, mergeTaskData(currentTask, data, data.id, sentPayload));
+                    await taskDocument.set(sentPayload);
+                    if (!currentUser || currentUser.uid !== userId) {
+                        synced += 1;
+                        continue;
                     }
+                    const currentTask = readTasks().find(candidate => String(candidate.id) === String(task.id));
+                    if (currentTask) replaceTask(task.id, mergeTaskData(currentTask, sentPayload, sentPayload));
                     synced += 1;
                     continue;
                 }
 
-                const { error } = await client.from('tasks')
-                    .update(sentPayload)
-                    .eq('id', latestTask.id);
-                if (error) return { synced, error };
-
+                await taskDocument.set(sentPayload, { merge: true });
+                if (!currentUser || currentUser.uid !== userId) {
+                    synced += 1;
+                    continue;
+                }
                 const currentTask = readTasks().find(candidate => String(candidate.id) === String(task.id));
                 if (currentTask) {
                     replaceTask(task.id, {
@@ -194,17 +205,50 @@
             }
 
             return { synced, error: null };
-        })().finally(() => {
+        })().catch(error => ({ synced, error })).finally(() => {
             syncPromise = null;
         });
 
         return syncPromise;
     }
 
-    async function fetchRemote(client) {
-        const { data, error } = await client.from('tasks').select('*').order('created_at', { ascending: false });
-        if (error) throw error;
-        return mergeRemote((data || []).map(task => ({ ...task, task_bucket: task.task_bucket || 'active' })));
+    async function fetchRemote() {
+        if (!currentUser) return [];
+        const snapshot = await taskCollection().get();
+        const remoteTasks = snapshot.docs.map(document => ({
+            ...document.data(),
+            id: document.id,
+            _localOnly: false,
+            _syncState: 'synced'
+        }));
+        remoteTasks.sort((first, second) =>
+            new Date(second.created_at || second.started_at) - new Date(first.created_at || first.started_at));
+        return mergeRemote(remoteTasks);
+    }
+
+    function subscribeRemote(onChange) {
+        if (!currentUser) return () => {};
+        return taskCollection().onSnapshot(snapshot => {
+            const remoteTasks = snapshot.docs.map(document => ({
+                ...document.data(),
+                id: document.id,
+                _localOnly: false,
+                _syncState: 'synced'
+            }));
+            mergeRemote(remoteTasks);
+            onChange();
+        }, error => {
+            console.error('Could not listen for Firebase task changes:', error);
+        });
+    }
+
+    function setUser(user) {
+        const nextUserId = user ? user.uid : null;
+        if (currentUser?.uid === nextUserId) return;
+        currentUser = user;
+        storageKey = nextUserId ? `todo-task-cache-firebase-v1-${nextUserId}` : null;
+        storageAvailable = true;
+        window.dispatchEvent(new Event('todo-cache-change'));
     }
 
     window.todoTaskStore = {
@@ -215,13 +259,11 @@
         mergeRemote,
         pendingCount: () => readTasks().filter(task => task._syncState && task._syncState !== 'synced').length,
         permanentlyDeleteTask,
+        setUser,
+        subscribeRemote,
         syncPending,
         updateTask
     };
 
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-        navigator.serviceWorker.register('./sw.js').catch(error => {
-            console.error('Could not register the offline app worker:', error);
-        });
-    }
+    if (window.firebaseCurrentUser) setUser(window.firebaseCurrentUser);
 })();

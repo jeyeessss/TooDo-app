@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'todo-shell-v13';
+const SHELL_CACHE = 'todo-shell-v14';
 const RUNTIME_CACHE = 'todo-runtime-v1';
 const APP_ASSETS = [
     './',
@@ -14,15 +14,17 @@ const APP_ASSETS = [
     './collections.js',
     './task-storage.js',
     './bottom-nav.js',
-    './supabase-client.js',
+    './firebase-client.js',
     './manifest.webmanifest',
     './icon.png'
 ];
 const CDN_ASSETS = [
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
     'https://cdn.jsdelivr.net/npm/chrono-node@2.8.0/+esm',
     'https://cdn.jsdelivr.net/npm/dayjs@1.11.13/+esm',
-    'https://cdn.jsdelivr.net/npm/dayjs@1.11.13/plugin/quarterOfYear.js/+esm'
+    'https://cdn.jsdelivr.net/npm/dayjs@1.11.13/plugin/quarterOfYear.js/+esm',
+    'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
+    'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
+    'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js'
 ];
 
 self.addEventListener('install', event => {
@@ -56,8 +58,6 @@ self.addEventListener('fetch', event => {
     if (request.method !== 'GET') return;
 
     const requestUrl = new URL(request.url);
-    if (requestUrl.hostname.endsWith('.supabase.co')) return;
-
     if (request.mode === 'navigate') {
         event.respondWith(fetch(request).then(response => {
             const responseCopy = response.clone();
@@ -74,7 +74,7 @@ self.addEventListener('fetch', event => {
     }
 
     const isLocalAsset = requestUrl.origin === self.location.origin;
-    const isCdnAsset = requestUrl.hostname === 'cdn.jsdelivr.net';
+    const isCdnAsset = requestUrl.hostname === 'cdn.jsdelivr.net' || requestUrl.hostname === 'www.gstatic.com';
     if (!isLocalAsset && !isCdnAsset) return;
 
     event.respondWith(caches.match(request).then(cached => {

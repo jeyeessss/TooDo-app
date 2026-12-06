@@ -48,7 +48,7 @@ function updateSyncStatus(error = null) {
     } else if (!navigator.onLine) {
         syncStatus.textContent = 'Offline · changes saved on this device';
     } else if (error) {
-        const detail = error.message || error.code || 'Unknown Supabase error';
+        const detail = error.message || error.code || 'Unknown Firebase error';
         syncStatus.textContent = `Sync failed: ${detail}`;
         syncStatus.title = error.details || error.hint || detail;
         syncStatus.dataset.syncError = 'true';
@@ -87,18 +87,18 @@ async function syncCollectionChanges() {
     renderCollection();
     if (!navigator.onLine) return;
 
-    const result = await todoTaskStore.syncPending(supabaseClient);
+    const result = await todoTaskStore.syncPending();
     try {
-        const tasks = await todoTaskStore.fetchRemote(supabaseClient);
+        const tasks = await todoTaskStore.fetchRemote();
         const legacySomedayTasks = tasks.filter(task => task.task_bucket === 'someday' && !task.deleted_at);
         legacySomedayTasks.forEach(task => todoTaskStore.updateTask({ ...task, task_bucket: 'inbox' }));
         const migrationResult = legacySomedayTasks.length
-            ? await todoTaskStore.syncPending(supabaseClient)
+            ? await todoTaskStore.syncPending()
             : null;
         updateSyncStatus(result.error || migrationResult?.error);
         renderCollection();
     } catch (error) {
-        console.error('Could not sync collection changes:', error);
+        console.error('Could not sync collection changes with Firebase:', error);
         updateSyncStatus(result.error || error);
     }
 }
@@ -211,7 +211,7 @@ async function refreshCollection() {
 window.addEventListener('online', refreshCollection);
 window.addEventListener('offline', updateSyncStatus);
 window.addEventListener('storage', event => {
-    if (event.key === 'todo-task-cache-v1') {
+    if (event.key?.startsWith('todo-task-cache-firebase-v1-')) {
         renderCollection();
         updateSyncStatus();
     }
@@ -220,4 +220,18 @@ document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && navigator.onLine) refreshCollection();
 });
 
-refreshCollection();
+let unsubscribeRemoteTasks = null;
+function handleFirebaseAuthState(user) {
+    if (unsubscribeRemoteTasks) unsubscribeRemoteTasks();
+    unsubscribeRemoteTasks = null;
+    if (!user) {
+        renderCollection();
+        updateSyncStatus();
+        return;
+    }
+    refreshCollection();
+    unsubscribeRemoteTasks = todoTaskStore.subscribeRemote(refreshCollection);
+}
+
+window.addEventListener('firebase-auth-state', event => handleFirebaseAuthState(event.detail.user));
+if (window.firebaseCurrentUser) handleFirebaseAuthState(window.firebaseCurrentUser);

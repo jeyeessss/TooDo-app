@@ -94,7 +94,7 @@
     updateNotificationCount();
     window.addEventListener('todo-cache-change', updateNotificationCount);
     window.addEventListener('storage', event => {
-        if (event.key === 'todo-task-cache-v1') updateNotificationCount();
+        if (event.key?.startsWith('todo-task-cache-firebase-v1-')) updateNotificationCount();
     });
     window.setInterval(updateNotificationCount, 60 * 1000);
 

@@ -9,7 +9,7 @@ function updateSyncStatus(error = null) {
     } else if (!navigator.onLine) {
         syncStatus.textContent = 'Offline · changes saved on this device';
     } else if (error) {
-        const detail = error.message || error.code || 'Unknown Supabase error';
+        const detail = error.message || error.code || 'Unknown Firebase error';
         syncStatus.textContent = `Sync failed: ${detail}`;
         syncStatus.title = error.details || error.hint || detail;
         syncStatus.dataset.syncError = 'true';
@@ -109,13 +109,13 @@ async function refreshCompletedTasks() {
         return;
     }
 
-    const syncResult = await todoTaskStore.syncPending(supabaseClient);
+    const syncResult = await todoTaskStore.syncPending();
     try {
-        const tasks = await todoTaskStore.fetchRemote(supabaseClient);
+        const tasks = await todoTaskStore.fetchRemote();
         renderCompletedTasks(tasks);
         updateSyncStatus(syncResult.error);
     } catch (error) {
-        console.error('Could not refresh completed tasks from Supabase:', error);
+        console.error('Could not refresh completed tasks from Firebase:', error);
         updateSyncStatus(syncResult.error || error);
     }
 }
@@ -123,10 +123,24 @@ async function refreshCompletedTasks() {
 window.addEventListener('online', refreshCompletedTasks);
 window.addEventListener('offline', () => updateSyncStatus());
 window.addEventListener('storage', event => {
-    if (event.key === 'todo-task-cache-v1') refreshCompletedTasks();
+    if (event.key?.startsWith('todo-task-cache-firebase-v1-')) refreshCompletedTasks();
 });
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && navigator.onLine) refreshCompletedTasks();
 });
 
-refreshCompletedTasks();
+let unsubscribeRemoteTasks = null;
+function handleFirebaseAuthState(user) {
+    if (unsubscribeRemoteTasks) unsubscribeRemoteTasks();
+    unsubscribeRemoteTasks = null;
+    if (!user) {
+        renderCompletedTasks([]);
+        updateSyncStatus();
+        return;
+    }
+    refreshCompletedTasks();
+    unsubscribeRemoteTasks = todoTaskStore.subscribeRemote(refreshCompletedTasks);
+}
+
+window.addEventListener('firebase-auth-state', event => handleFirebaseAuthState(event.detail.user));
+if (window.firebaseCurrentUser) handleFirebaseAuthState(window.firebaseCurrentUser);

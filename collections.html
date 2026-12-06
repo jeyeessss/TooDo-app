@@ -7,7 +7,6 @@
     <title>Collections | To-Do</title>
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.webmanifest">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
     <main class="app-container collection-container">
@@ -29,7 +28,10 @@
     </main>
 
     <div id="bottom-nav-root"></div>
-    <script src="supabase-client.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-client.js"></script>
     <script src="task-storage.js"></script>
     <script src="bottom-nav.js"></script>
     <script src="collections.js"></script>

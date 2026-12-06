@@ -646,13 +646,18 @@ h1 {
 }
 
 /* Priority Badges */
+/* Priority Badges - Pill-shaped & Uppercase */
 .priority-badge {
+    display: inline-block;
+    padding: 4px 12px;           /* Inner spacing */
+    border-radius: 9999px;        /* Creates fully rounded ends (pill shape) */
+    text-transform: uppercase;    /* Automatically converts text to ALL CAPS */
     font-size: 11px;
-    font-weight: bold;
-    padding: 3px 8px;
-    border-radius: 12px;
-    text-transform: uppercase;
-    margin-left: 8px;
+    font-weight: 700;
+    letter-spacing: 0.5px;        /* Adds clean spacing between capital letters */
+    text-align: center;
+    min-width: 65px;
+    flex-shrink: 0;
 }
 
 .priority-high {
@@ -826,22 +831,33 @@ li.expanded .task-details {
     color: #95a5a6;
 }
 
+/* Ensure the inner container of the task row uses a flexible layout */
 .task-main-row {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 10px;
     width: 100%;
+}
+
+/* Force the task text or title container to take up all remaining space */
+.task-main-row > span:first-child,
+.task-main-row .task-text-span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.task-main-row button, 
+.task-main-row .details-btn,
+.task-main-row .delete-btn {
+    flex-shrink: 0;
 }
 
 /* Countdown & Metadata Badges */
 .countdown-badge {
-    font-size: 11px;
-    font-weight: bold;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background-color: #e2e8f0;
-    color: #475569;
-    margin-left: 6px;
+    min-width: 80px;
+    text-align: center;
+    flex-shrink: 0;
 }
 
 .countdown-overdue {
@@ -910,6 +926,68 @@ li.expanded .task-details {
 }
 
 .dark-mode #task-progress-label {
+    color: #e1e7eb;
+}
+
+.firebase-auth-gate {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 16px;
+    padding: 28px 24px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.firebase-auth-gate h1 {
+    margin-bottom: 10px;
+}
+
+.firebase-auth-gate > p:not(.firebase-auth-error) {
+    margin-bottom: 18px;
+    color: #68757d;
+    font-size: 14px;
+}
+
+.google-sign-in-btn,
+.firebase-sign-out-btn {
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid #d8dee3;
+    border-radius: 6px;
+    background: #f4f7f6;
+    color: #34424b;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.firebase-auth-error {
+    margin-top: 12px;
+    color: #a52b32;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.firebase-sign-out-btn {
+    grid-column: 1;
+    justify-self: start;
+}
+
+.dark-mode .firebase-auth-gate {
+    background: #1c2226;
+    color: #e1e7eb;
+}
+
+.dark-mode .firebase-auth-gate > p:not(.firebase-auth-error) {
+    color: #bac7ce;
+}
+
+.dark-mode .google-sign-in-btn,
+.dark-mode .firebase-sign-out-btn {
+    border-color: #343e44;
+    background: #252d32;
     color: #e1e7eb;
 }
 
