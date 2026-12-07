@@ -441,6 +441,12 @@ function renderTasks(tasks) {
             const pA = weights[a.priority || 'medium'] ?? 2;
             const pB = weights[b.priority || 'medium'] ?? 2;
             if (pA !== pB) return pA - pB;
+
+            const dueA = a.due_date ? new Date(a.due_date).getTime() : Infinity;
+            const dueB = b.due_date ? new Date(b.due_date).getTime() : Infinity;
+            const dueTimeA = Number.isFinite(dueA) ? dueA : Infinity;
+            const dueTimeB = Number.isFinite(dueB) ? dueB : Infinity;
+            if (dueTimeA !== dueTimeB) return dueTimeA - dueTimeB;
         }
         return new Date(b.created_at) - new Date(a.created_at);
     });

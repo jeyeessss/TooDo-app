@@ -57,7 +57,7 @@ if (appContainer) {
     appContainer.parentNode.insertBefore(authGate, appContainer);
 
     const header = appContainer.querySelector('.app-header');
-    if (header) {
+    if (header && appContainer.classList.contains('dashboard-container')) {
         const signOutButton = document.createElement('button');
         signOutButton.className = 'firebase-sign-out-btn';
         signOutButton.type = 'button';
