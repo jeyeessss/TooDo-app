@@ -15,7 +15,7 @@
      <div class="app-container dashboard-container">
         <header class="app-header">
             <div class="app-brand">
-                <img class="app-brand-mark" src="icon.png" alt="" aria-hidden="true">
+                <img class="app-brand-mark" src="icon.png" width="44" height="44" alt="" aria-hidden="true">
                 <div>
                     <h1>My Tasks</h1>
                     <p>Your day, organized.</p>
@@ -23,6 +23,28 @@
             </div>
             <button id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">&#9790;</button>
         </header>
+                <section class="task-summary-grid" aria-label="Task overview">
+                    <article class="task-summary-card">
+                        <span class="task-summary-label">Active tasks</span>
+                        <strong id="active-task-count" class="task-summary-value">0</strong>
+                        <span class="task-summary-note">Still to do</span>
+                    </article>
+                    <article class="task-summary-card">
+                        <span class="task-summary-label">Completed</span>
+                        <strong id="completed-task-count" class="task-summary-value">0</strong>
+                        <span class="task-summary-note">Finished tasks</span>
+                    </article>
+                    <article class="task-summary-card task-summary-card--overdue">
+                        <span class="task-summary-label">Overdue</span>
+                        <strong id="overdue-task-count" class="task-summary-value">0</strong>
+                        <span class="task-summary-note">Past due date</span>
+                    </article>
+                    <article class="task-summary-card task-summary-card--accent">
+                        <span class="task-summary-label">Completion</span>
+                        <strong id="task-completion-rate" class="task-summary-value">0%</strong>
+                        <span class="task-summary-note">Overall progress</span>
+                    </article>
+                </section>
                 <section class="task-progress-section" aria-label="Task completion progress">
                     <div class="task-progress-heading">
                         <span>Task progress</span>

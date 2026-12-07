@@ -1314,15 +1314,15 @@ li.expanded .task-details {
 }
 
 :root.dark-mode {
-    --page-bg: #111827;
-    --surface: #1e293b;
-    --surface-muted: #0f172a;
+    --page-bg: #070d1b;
+    --surface: #0f172a;
+    --surface-muted: #1e293b;
     --text: #e2e8f0;
-    --muted: #94a3b8;
-    --border: #334155;
-    --accent: #6366f1;
-    --accent-hover: #818cf8;
-    --accent-soft: #312e81;
+    --muted: #8da1bf;
+    --border: #23314b;
+    --accent: #4f46e5;
+    --accent-hover: #6258f5;
+    --accent-soft: #1c2551;
     --danger: #fb7185;
 }
 
@@ -1364,6 +1364,8 @@ body {
     flex: 0 0 44px;
     width: 44px;
     height: 44px;
+    max-width: 44px;
+    max-height: 44px;
     border-radius: 12px;
     background: transparent;
     object-fit: cover;
@@ -1417,6 +1419,58 @@ body {
 
 .task-progress-fill {
     background: var(--accent);
+}
+
+.task-summary-grid {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.task-summary-card {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 8px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.task-summary-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.task-summary-value {
+    color: var(--text);
+    font-size: 28px;
+    line-height: 1;
+}
+
+.task-summary-note {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.task-summary-card--overdue .task-summary-value {
+    color: var(--danger);
+}
+
+.task-summary-card--accent {
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+.task-summary-card--accent .task-summary-label,
+.task-summary-card--accent .task-summary-value,
+.task-summary-card--accent .task-summary-note {
+    color: #fff;
 }
 
 .sync-status {
@@ -1695,6 +1749,16 @@ body {
         padding: 16px;
     }
 
+    .task-summary-card {
+        gap: 6px;
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .task-summary-value {
+        font-size: 24px;
+    }
+
     .input-container {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -1713,6 +1777,13 @@ body {
 
     #add-btn {
         width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    .task-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
     }
 }
 

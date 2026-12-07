@@ -10,6 +10,10 @@ const themeToggleBtn = document.getElementById('theme-toggle');
 const taskProgress = document.getElementById('task-progress');
 const taskProgressFill = document.getElementById('task-progress-fill');
 const taskProgressLabel = document.getElementById('task-progress-label');
+const activeTaskCount = document.getElementById('active-task-count');
+const completedTaskCount = document.getElementById('completed-task-count');
+const overdueTaskCount = document.getElementById('overdue-task-count');
+const taskCompletionRate = document.getElementById('task-completion-rate');
 const naturalDatePreview = document.getElementById('natural-date-preview');
 const syncStatus = document.getElementById('sync-status');
 
@@ -413,6 +417,16 @@ function renderTasks(tasks) {
 
     const completedCount = tasks.filter(task => task.is_completed).length;
     const completionPercent = tasks.length === 0 ? 0 : Math.round((completedCount / tasks.length) * 100);
+    const activeCount = tasks.length - completedCount;
+    const overdueCount = tasks.filter(task => (
+        !task.is_completed
+        && task.due_date
+        && new Date(task.due_date).getTime() < Date.now()
+    )).length;
+    activeTaskCount.textContent = String(activeCount);
+    completedTaskCount.textContent = String(completedCount);
+    overdueTaskCount.textContent = String(overdueCount);
+    taskCompletionRate.textContent = `${completionPercent}%`;
     taskProgressLabel.textContent = `${completedCount} of ${tasks.length} tasks completed (${completionPercent}%)`;
     taskProgress.setAttribute('aria-valuenow', completionPercent);
     taskProgressFill.style.width = `${completionPercent}%`;
