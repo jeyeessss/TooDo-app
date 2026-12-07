@@ -13,6 +13,29 @@ window.firebaseAuth = firebase.auth();
 window.firebaseDb = firebase.firestore();
 
 const appContainer = document.querySelector('.app-container');
+const authSessionHintKey = 'todo-authenticated-session-v1';
+function hasAuthenticatedSessionHint() {
+    try {
+        return sessionStorage.getItem(authSessionHintKey) === '1';
+    } catch (error) {
+        console.error('Could not read the authentication session hint:', error);
+        return false;
+    }
+}
+
+function setAuthenticatedSessionHint(isAuthenticated) {
+    try {
+        if (isAuthenticated) {
+            sessionStorage.setItem(authSessionHintKey, '1');
+        } else {
+            sessionStorage.removeItem(authSessionHintKey);
+        }
+    } catch (error) {
+        console.error('Could not update the authentication session hint:', error);
+    }
+}
+
+const hasSessionHint = hasAuthenticatedSessionHint();
 const authGate = document.createElement('section');
 authGate.className = 'firebase-auth-gate';
 authGate.setAttribute('aria-labelledby', 'firebase-auth-title');
@@ -53,7 +76,8 @@ signInButton.addEventListener('click', async () => {
 });
 
 if (appContainer) {
-    appContainer.hidden = true;
+    appContainer.hidden = !hasSessionHint;
+    authGate.hidden = hasSessionHint;
     appContainer.parentNode.insertBefore(authGate, appContainer);
 
     const header = appContainer.querySelector('.app-header');
@@ -85,12 +109,14 @@ if (appContainer) {
 window.firebaseAuth.onAuthStateChanged(user => {
     window.firebaseCurrentUser = user;
     if (user) {
+        setAuthenticatedSessionHint(true);
         if (window.todoTaskStore) window.todoTaskStore.setUser(user);
         document.body.dataset.authenticated = 'true';
         authGate.hidden = true;
         if (appContainer) appContainer.hidden = false;
         window.dispatchEvent(new CustomEvent('firebase-auth-state', { detail: { user } }));
     } else {
+        setAuthenticatedSessionHint(false);
         if (window.todoTaskStore) window.todoTaskStore.setUser(null);
         document.body.dataset.authenticated = 'false';
         showSignIn();
@@ -100,6 +126,7 @@ window.firebaseAuth.onAuthStateChanged(user => {
     }
 }, error => {
     console.error('Could not restore Firebase authentication:', error);
+    setAuthenticatedSessionHint(false);
     showSignIn();
     authError.textContent = error.message || 'Could not restore your sign-in. Please refresh.';
     authError.hidden = false;
