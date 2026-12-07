@@ -28,6 +28,7 @@ let countdownInterval = null;
 let fetchTasksPromise = null;
 const reminderLeadTimeMs = 24 * 60 * 60 * 1000;
 const dueReminderGracePeriodMs = 5 * 60 * 1000;
+const reminderMilestonesHours = [24, 12, 6, 3];
 const sentReminderKeys = new Set();
 
 function updateThemeToggle() {
@@ -191,10 +192,15 @@ function checkDueDateReminders() {
             }
             return;
         }
-        if (timeUntilDue > reminderLeadTimeMs) return;
+        for (const hours of reminderMilestonesHours) {
+            const thresholdMs = hours * 60 * 60 * 1000;
+            if (timeUntilDue > thresholdMs || timeUntilDue <= thresholdMs - dueReminderGracePeriodMs) continue;
 
-        const reminderKey = `todo-reminder-${task.id}-${dueTime}`;
-        sendTaskReminder(task, reminderKey, 'Task due within 24 hours', `Due within 24 hours: ${task.task}`);
+            const reminderKey = `todo-reminder-${task.id}-${dueTime}-${hours}h`;
+            const timeLabel = `${hours} hours`;
+            sendTaskReminder(task, reminderKey, `Task due in ${timeLabel}`, `Due in ${timeLabel}: ${task.task}`);
+            break;
+        }
     });
 }
 
