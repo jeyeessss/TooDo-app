@@ -445,12 +445,12 @@ function renderTasks(tasks) {
 
         li.innerHTML = `
             <div class="task-main-row">
-                <div class="task-click-target" style="display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer;">
+                <div class="task-click-target">
                     <span class="task-text-span">${item.task}</span>
                     ${countdownHTML}
                 </div>
 
-                <div style="display: flex; align-items: center; gap: 6px;">
+                <div class="task-actions">
                     <span class="priority-badge priority-${priority}">${priority}</span>
                     <button class="slide-toggle-btn" style="background-color: #f1f2f6; border: none; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; padding: 4px 8px; color: #555;">See Details</button>
                     <button class="delete-btn" style="background: none; border: none; cursor: pointer; color: #e74c3c; font-weight: bold; font-size: 14px;">❌</button>

@@ -841,12 +841,14 @@ li.expanded .task-details {
 
     .task-main-row .task-click-target {
         flex: 1 1 100%;
+        width: 100%;
         min-width: 0;
         flex-wrap: wrap;
     }
 
     .task-main-row > div:last-child {
-        flex: 1 1 auto;
+        flex: 1 1 100%;
+        width: 100%;
         min-width: 0;
         flex-wrap: wrap;
         justify-content: flex-end;
@@ -885,6 +887,23 @@ li.expanded .task-details {
     align-items: center;
     gap: 10px;
     width: 100%;
+}
+
+.task-click-target {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.task-actions {
+    display: flex;
+    flex: 0 0 auto;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
 }
 
 /* Force the task text or title container to take up all remaining space */
