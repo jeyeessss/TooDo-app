@@ -12,8 +12,7 @@ body {
     justify-content: center;
     align-items: flex-start;
     min-height: 100vh;
-    padding-top: 50px;
-    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    padding: 32px 24px calc(96px + env(safe-area-inset-bottom, 0px));
 }
 
 .app-container {
@@ -22,9 +21,10 @@ body {
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
     width: 100%;
-    max-width: 400px;
-    min-height: calc(100vh - 50px);
-    min-height: calc(100dvh - 50px);
+    max-width: 920px;
+    min-width: 0;
+    min-height: calc(100vh - 128px);
+    min-height: calc(100dvh - 128px - env(safe-area-inset-bottom, 0px));
 }
 
 h1 {
@@ -227,6 +227,16 @@ h1 {
     flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 15px;
+}
+
+#sort-priority-btn {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: #e67e22;
+    color: #fff;
+    cursor: pointer;
+    font-size: 13px;
 }
 
 .bottom-nav {
@@ -773,6 +783,17 @@ li.expanded .task-details {
 }
 
 @media (max-width: 480px) {
+    body {
+        padding: 12px 12px calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app-container {
+        padding: 16px;
+        border-radius: 10px;
+        min-height: calc(100vh - 100px);
+        min-height: calc(100dvh - 100px - env(safe-area-inset-bottom, 0px));
+    }
+
     .collection-nav a {
         font-size: 11px;
     }
@@ -812,6 +833,39 @@ li.expanded .task-details {
         grid-column: 1;
         justify-self: stretch;
         min-height: 40px;
+    }
+
+    .task-main-row {
+        flex-wrap: wrap;
+    }
+
+    .task-main-row .task-click-target {
+        flex: 1 1 100%;
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+
+    .task-main-row > div:last-child {
+        flex: 1 1 auto;
+        min-width: 0;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .countdown-badge {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    #sort-priority-btn {
+        max-width: 100%;
+        white-space: normal;
+    }
+}
+
+@media (max-width: 360px) {
+    .task-options-row {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
