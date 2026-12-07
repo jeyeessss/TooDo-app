@@ -17,6 +17,7 @@ const authGate = document.createElement('section');
 authGate.className = 'firebase-auth-gate';
 authGate.setAttribute('aria-labelledby', 'firebase-auth-title');
 authGate.innerHTML = `
+    <img class="app-brand-mark" src="icon.png" alt="" aria-hidden="true">
     <h1 id="firebase-auth-title">Checking your sign-in...</h1>
     <p class="firebase-auth-loading" role="status" aria-live="polite">Restoring your account.</p>
     <p class="firebase-auth-description" hidden>Your tasks are private to your Google account.</p>

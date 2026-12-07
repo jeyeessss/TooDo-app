@@ -1353,22 +1353,20 @@ body {
 
 .app-brand {
     display: flex;
+    order: 0;
     min-width: 0;
     align-items: center;
     gap: 12px;
 }
 
 .app-brand-mark {
-    display: grid;
+    display: block;
     flex: 0 0 44px;
     width: 44px;
     height: 44px;
-    place-items: center;
     border-radius: 12px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 24px;
-    font-weight: 700;
+    background: transparent;
+    object-fit: cover;
 }
 
 .app-header h1 {
@@ -1385,6 +1383,7 @@ body {
 }
 
 #theme-toggle {
+    order: 2;
     flex: 0 0 40px;
     width: 40px;
     height: 40px;
@@ -1559,6 +1558,10 @@ body {
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
+.firebase-auth-gate .app-brand-mark {
+    margin: 0 auto 14px;
+}
+
 .firebase-auth-gate > p:not(.firebase-auth-error) {
     color: var(--muted);
 }
@@ -1569,6 +1572,11 @@ body {
     border-radius: 9px;
     background: var(--accent);
     color: #fff;
+}
+
+.app-header .firebase-sign-out-btn {
+    order: 1;
+    margin-left: auto;
 }
 
 .dark-mode body {
@@ -1705,5 +1713,51 @@ body {
 
     #add-btn {
         width: 100%;
+    }
+}
+
+.dashboard-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: 16px;
+}
+
+.dashboard-container[hidden] {
+    display: none;
+}
+
+.dashboard-container > .app-header,
+.dashboard-container > .task-progress-section,
+.dashboard-container > .sync-status,
+.dashboard-container > .notification-area {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.dashboard-container > .input-container {
+    margin: 0;
+}
+
+.dashboard-container > .task-toolbar {
+    justify-content: flex-end;
+    margin: 0;
+}
+
+@media (min-width: 1200px) {
+    .dashboard-container {
+        grid-template-columns: minmax(380px, 0.85fr) minmax(0, 1.15fr);
+        column-gap: 24px;
+        row-gap: 18px;
+    }
+
+    .dashboard-container > .input-container {
+        grid-column: 1;
+    }
+
+    .dashboard-container > .task-toolbar,
+    .dashboard-container > #task-list {
+        grid-column: 2;
+        min-width: 0;
     }
 }
