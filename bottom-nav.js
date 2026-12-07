@@ -31,13 +31,10 @@
         ? 'completed'
         : pageName === 'trash.html'
             ? 'deleted'
-            : pageName === 'collections.html'
-                ? 'brain-dump'
-                : 'home';
+            : 'home';
 
     const navItems = [
         createNavItem({ label: 'Home', icon: '\u2302', href: 'index.html', key: 'home' }),
-        createNavItem({ label: 'Brain Dump', icon: '\u270e', href: 'collections.html?view=inbox', key: 'brain-dump' }),
         createNavItem({ label: 'Completed', icon: '\u2713', href: 'completed.html', key: 'completed' }),
         createNavItem({ label: 'Deleted', icon: '\u232b', href: 'trash.html', key: 'deleted', title: 'Recently deleted' })
     ];

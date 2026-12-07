@@ -1,3 +1,4 @@
+(() => {
 const collectionTitle = document.getElementById('collection-title');
 const collectionForm = document.getElementById('collection-form');
 const collectionInput = document.getElementById('collection-input');
@@ -5,11 +6,12 @@ const collectionInputLabel = document.getElementById('collection-input-label');
 const collectionSubmit = document.getElementById('collection-submit');
 const collectionStatus = document.getElementById('collection-status');
 const collectionList = document.getElementById('collection-list');
-const syncStatus = document.getElementById('sync-status');
-const themeToggleBtn = document.getElementById('theme-toggle');
+const syncStatus = document.getElementById('collection-sync-status') || document.getElementById('sync-status');
+const themeToggleBtn = document.querySelector('.collection-container #theme-toggle');
 const view = 'inbox';
 
 function updateThemeToggle() {
+    if (!themeToggleBtn) return;
     const isDarkMode = document.documentElement.classList.contains('dark-mode');
     const label = isDarkMode ? 'Switch to light mode' : 'Switch to dark mode';
     themeToggleBtn.textContent = isDarkMode ? '\u2600' : '\u263e';
@@ -25,18 +27,20 @@ try {
     // Keep this page usable if browser storage is unavailable.
 }
 
-updateThemeToggle();
-themeToggleBtn.addEventListener('click', () => {
-    const isDarkMode = document.documentElement.classList.toggle('dark-mode');
-    try {
-        localStorage.setItem('todo-theme', isDarkMode ? 'dark' : 'light');
-    } catch {
-        // Keep the selected theme until the page is closed.
-    }
+if (themeToggleBtn) {
     updateThemeToggle();
-});
+    themeToggleBtn.addEventListener('click', () => {
+        const isDarkMode = document.documentElement.classList.toggle('dark-mode');
+        try {
+            localStorage.setItem('todo-theme', isDarkMode ? 'dark' : 'light');
+        } catch {
+            // Keep the selected theme until the page is closed.
+        }
+        updateThemeToggle();
+    });
+}
 
-collectionTitle.textContent = 'Brain Dump';
+if (collectionTitle) collectionTitle.textContent = 'Brain Dump';
 collectionInputLabel.textContent = 'Brain dump';
 collectionInput.placeholder = 'Get it out of your head...';
 collectionInput.rows = 4;
@@ -235,3 +239,4 @@ function handleFirebaseAuthState(user) {
 
 window.addEventListener('firebase-auth-state', event => handleFirebaseAuthState(event.detail.user));
 if (window.firebaseCurrentUser) handleFirebaseAuthState(window.firebaseCurrentUser);
+})();

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#b45335">
+    <meta name="theme-color" content="#16804a">
     <title>To-Do</title>
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.webmanifest">
@@ -87,6 +87,23 @@
         <ul id="task-list">
             <!--Task Items-->
         </ul>
+
+        <section id="brain-dump-section" class="home-brain-dump-section" aria-labelledby="home-brain-dump-title">
+            <header class="home-brain-dump-header">
+                <div>
+                    <h2 id="home-brain-dump-title">Brain Dump</h2>
+                    <p>Capture ideas here, then turn them into tasks when you're ready.</p>
+                </div>
+            </header>
+            <p id="collection-sync-status" class="sync-status" role="status" aria-live="polite">Loading saved items...</p>
+            <form id="collection-form" class="collection-form">
+                <label id="collection-input-label" for="collection-input">Brain dump</label>
+                <textarea id="collection-input" rows="4" placeholder="Get it out of your head..."></textarea>
+                <button id="collection-submit" type="submit">Save dump</button>
+            </form>
+            <p id="collection-status" class="collection-status" aria-live="polite"></p>
+            <ul id="collection-list" class="collection-list"></ul>
+        </section>
      </div>
     <div id="bottom-nav-root"></div>
 
@@ -101,5 +118,6 @@
     <script src="task-storage.js"></script>
     <script src="bottom-nav.js"></script>
     <script src="script.js"></script>
+    <script src="collections.js"></script>
 </body>
 </html>

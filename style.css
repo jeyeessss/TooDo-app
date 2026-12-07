@@ -148,7 +148,7 @@ h1 {
 }
 
 #task-input:focus {
-    border-color: #3498db;
+    border-color: var(--accent);
 }
 
 .task-options-row {
@@ -245,7 +245,7 @@ h1 {
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     width: min(calc(100% - 48px), 352px);
     padding: 6px 4px;
     transform: translateX(-50%);
@@ -383,7 +383,7 @@ h1 {
 #collection-submit,
 .collection-primary-btn {
     border: 0;
-    background: #2879a8;
+    background: var(--accent);
     color: #fff;
 }
 
@@ -432,7 +432,7 @@ h1 {
 
 .collection-edit summary {
     width: fit-content;
-    color: #2879a8;
+    color: var(--accent-text);
     cursor: pointer;
     font-size: 12px;
     font-weight: 600;
@@ -473,9 +473,9 @@ h1 {
 }
 
 .completed-link {
-    border-color: #bdd5e3;
-    background: #e8f2f7;
-    color: #285e78;
+    border-color: #bddac7;
+    background: #e7f3eb;
+    color: #286344;
 }
 
 .recently-deleted-link {
@@ -487,6 +487,7 @@ h1 {
 .back-to-tasks {
     display: inline-block;
     margin-bottom: 16px;
+    color: var(--accent-text);
 }
 
 .trash-status {
@@ -565,7 +566,7 @@ h1 {
     padding: 8px 12px;
     border: 0;
     border-radius: 5px;
-    background: #2879a8;
+    background: var(--accent);
     color: #fff;
     cursor: pointer;
     font-size: 13px;
@@ -614,7 +615,7 @@ h1 {
 
 #add-btn {
     padding: 10px 18px;
-    background-color: #3498db;
+    background-color: var(--accent);
     color: white;
     border: none;
     border-radius: 8px;
@@ -624,7 +625,7 @@ h1 {
 }
 
 #add-btn:hover {
-    background-color: #2980b9;
+    background-color: var(--accent-hover);
 }
 
 #task-list {
@@ -770,7 +771,7 @@ li.expanded .task-details {
     padding: 6px 10px;
     border: 0;
     border-radius: 5px;
-    background: #2879a8;
+    background: var(--accent);
     color: #fff;
     cursor: pointer;
     font-size: 12px;
@@ -923,6 +924,10 @@ li.expanded .task-details {
 /* Countdown & Metadata Badges */
 .countdown-badge {
     min-width: 80px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
     text-align: center;
     flex-shrink: 0;
 }
@@ -1127,8 +1132,8 @@ li.expanded .task-details {
 }
 
 .dark-mode .trash-link {
-    border-color: #48545c;
-    color: #83c5e8;
+    border-color: var(--border);
+    color: var(--accent-text);
 }
 
 .dark-mode .brain-dump-link {
@@ -1144,9 +1149,9 @@ li.expanded .task-details {
 }
 
 .dark-mode .completed-link {
-    border-color: #3f6375;
-    background: #253842;
-    color: #a7d8ef;
+    border-color: #42694e;
+    background: #263c2d;
+    color: #b6e1c1;
 }
 
 .dark-mode .recently-deleted-link {
@@ -1202,7 +1207,7 @@ li.expanded .task-details {
 }
 
 .dark-mode .back-to-tasks {
-    color: #83c5e8;
+    color: var(--accent-text);
 }
 
 .dark-mode .trash-status,
@@ -1260,8 +1265,8 @@ li.expanded .task-details {
 }
 
 .dark-mode .countdown-badge {
-    background-color: #34434c;
-    color: #d8e7ef;
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
 }
 
 .dark-mode .countdown-overdue {
@@ -1286,7 +1291,7 @@ li.expanded .task-details {
 }
 
 .dark-mode .live-countdown {
-    color: #91c9ee !important;
+    color: var(--accent-text) !important;
 }
 
 .dark-mode .task-nav-menu-toggle {
@@ -1301,30 +1306,30 @@ li.expanded .task-details {
 }
 
 :root {
-    --page-bg: #f5efe8;
-    --surface: #fffdf9;
-    --surface-muted: #f8f2eb;
-    --text: #34251f;
-    --muted: #806b60;
-    --border: #e8d9cd;
-    --accent: #b45335;
-    --accent-hover: #923e2b;
-    --accent-soft: #f7e5dc;
-    --accent-text: #923e2b;
+    --page-bg: #f0f7f1;
+    --surface: #ffffff;
+    --surface-muted: #f4faf5;
+    --text: #1c3023;
+    --muted: #5f7565;
+    --border: #d6e5d9;
+    --accent: #16804a;
+    --accent-hover: #11683d;
+    --accent-soft: #e0f2e5;
+    --accent-text: #145c37;
     --danger: #b42332;
 }
 
 :root.dark-mode {
-    --page-bg: #19120f;
-    --surface: #271d19;
-    --surface-muted: #332620;
-    --text: #f4e9e1;
-    --muted: #c0a99b;
-    --border: #49362d;
-    --accent: #a4492e;
-    --accent-hover: #873a26;
-    --accent-soft: #503126;
-    --accent-text: #ffb08f;
+    --page-bg: #0f1912;
+    --surface: #18251c;
+    --surface-muted: #223228;
+    --text: #edf5ef;
+    --muted: #a9bcad;
+    --border: #36483a;
+    --accent: #176f43;
+    --accent-hover: #125a37;
+    --accent-soft: #244a32;
+    --accent-text: #a5e5b7;
     --danger: #ff8a84;
 }
 
@@ -1861,5 +1866,76 @@ body {
 
     .bottom-nav-label {
         font-size: 12px;
+    }
+}
+
+.home-brain-dump-section {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 0;
+    padding: 18px 20px;
+    scroll-margin-top: 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.home-brain-dump-header {
+    margin-bottom: 14px;
+}
+
+.home-brain-dump-header h2 {
+    color: var(--text);
+    font-size: 20px;
+}
+
+.home-brain-dump-header p {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.home-brain-dump-section > .sync-status {
+    margin: 0 0 12px;
+    text-align: left;
+}
+
+.home-brain-dump-section .collection-form label,
+.home-brain-dump-section .collection-status,
+.home-brain-dump-section .collection-entry-date {
+    color: var(--muted);
+}
+
+.home-brain-dump-section .collection-form textarea,
+.home-brain-dump-section .collection-edit-input {
+    border-color: var(--border);
+    border-radius: 10px;
+    background: var(--surface-muted);
+    color: var(--text);
+}
+
+.home-brain-dump-section .collection-item {
+    border-color: var(--border);
+    border-radius: 12px;
+    background: var(--surface-muted);
+}
+
+.home-brain-dump-section .collection-secondary-btn {
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.home-brain-dump-section .collection-status {
+    margin-bottom: 12px;
+}
+
+.home-brain-dump-section .collection-entry-text {
+    color: var(--text);
+}
+
+@media (max-width: 480px) {
+    .home-brain-dump-section {
+        padding: 16px;
+        border-radius: 14px;
     }
 }
