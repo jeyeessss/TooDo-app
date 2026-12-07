@@ -61,6 +61,14 @@ function formatDate(value) {
     });
 }
 
+function deleteCompletedTask(task, button) {
+    button.disabled = true;
+    todoTaskStore.updateTask({ ...task, deleted_at: new Date().toISOString() });
+    renderCompletedTasks(todoTaskStore.getTasks());
+    updateSyncStatus();
+    if (navigator.onLine) refreshCompletedTasks();
+}
+
 function renderCompletedTasks(tasks) {
     const completedTasks = tasks
         .filter(task => task.task_bucket === 'active' && task.is_completed && !task.deleted_at && !task._pendingDeleteForever)
@@ -96,7 +104,19 @@ function renderCompletedTasks(tasks) {
             window.location.href = 'index.html';
         });
 
-        item.append(details, reopenButton);
+        const deleteButton = document.createElement('button');
+        deleteButton.className = 'delete-completed-btn';
+        deleteButton.type = 'button';
+        deleteButton.textContent = 'Delete';
+        deleteButton.title = 'Move to recently deleted';
+        deleteButton.setAttribute('aria-label', `Move "${task.task}" to recently deleted`);
+        deleteButton.addEventListener('click', () => deleteCompletedTask(task, deleteButton));
+
+        const actions = document.createElement('div');
+        actions.className = 'completed-task-actions';
+        actions.append(reopenButton, deleteButton);
+
+        item.append(details, actions);
         completedList.appendChild(item);
     });
 }
