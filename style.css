@@ -863,12 +863,6 @@ li.expanded .task-details {
     }
 }
 
-@media (max-width: 360px) {
-    .task-options-row {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
 /* Main task row layout */
 #task-list li {
     flex-direction: column;
@@ -1285,4 +1279,412 @@ li.expanded .task-details {
 .dark-mode .task-nav-menu-links {
     border-color: #48545c;
     background: #1c2226;
+}
+
+:root {
+    --page-bg: #f8fafc;
+    --surface: #fff;
+    --surface-muted: #f8fafc;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-soft: #eef2ff;
+    --danger: #e11d48;
+}
+
+:root.dark-mode {
+    --page-bg: #111827;
+    --surface: #1e293b;
+    --surface-muted: #0f172a;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #334155;
+    --accent: #6366f1;
+    --accent-hover: #818cf8;
+    --accent-soft: #312e81;
+    --danger: #fb7185;
+}
+
+body {
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.app-container {
+    max-width: 1152px;
+    padding: 24px 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.app-brand {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+}
+
+.app-brand-mark {
+    display: grid;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.app-header h1 {
+    margin: 0;
+    color: var(--text);
+    font-size: 22px;
+    text-align: left;
+}
+
+.app-brand p {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+#theme-toggle {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-color: var(--border);
+    border-radius: 10px;
+    background: var(--surface-muted);
+    color: var(--text);
+}
+
+.task-progress-section,
+.input-container {
+    margin: 0 0 16px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.task-progress-heading {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+#task-progress-label {
+    color: var(--text);
+}
+
+.task-progress {
+    background: var(--accent-soft);
+}
+
+.task-progress-fill {
+    background: var(--accent);
+}
+
+.sync-status {
+    color: var(--muted);
+}
+
+.input-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+}
+
+#task-input {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    min-height: 44px;
+    border-color: var(--border);
+    border-radius: 10px;
+    background: var(--surface-muted);
+    color: var(--text);
+}
+
+.input-container input[type="datetime-local"],
+.task-option select {
+    border-color: var(--border);
+    border-radius: 10px;
+    background: var(--surface-muted);
+    color: var(--text);
+}
+
+.natural-date-preview {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+.task-options-row {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.task-option label {
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.task-option input,
+.task-option select {
+    min-height: 42px;
+    border-color: var(--border);
+    border-radius: 10px;
+    background: var(--surface-muted);
+    color: var(--text);
+}
+
+#priority-select {
+    border-color: var(--border);
+    border-radius: 10px;
+    background: var(--surface-muted);
+    color: var(--text);
+}
+
+#add-btn {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 104px;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    background: var(--accent);
+}
+
+#add-btn:hover {
+    background: var(--accent-hover);
+}
+
+.task-toolbar {
+    margin-bottom: 12px;
+}
+
+#sort-priority-btn {
+    min-height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+#task-list li {
+    margin-bottom: 10px;
+    padding: 16px;
+    border-color: var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    color: var(--text);
+}
+
+#task-list li.completed {
+    background: var(--surface-muted);
+}
+
+.task-details {
+    background: var(--surface-muted);
+    color: var(--muted);
+}
+
+.task-details-editor input,
+.task-details-editor select {
+    border-color: var(--border);
+    border-radius: 8px;
+    background: var(--surface-muted);
+    color: var(--text);
+}
+
+.bottom-nav {
+    border-color: var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.bottom-nav-item[aria-current="page"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.firebase-auth-gate {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.firebase-auth-gate > p:not(.firebase-auth-error) {
+    color: var(--muted);
+}
+
+.google-sign-in-btn,
+.firebase-sign-out-btn {
+    border-color: var(--border);
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+}
+
+.dark-mode body {
+    background: var(--page-bg);
+    color: var(--text);
+}
+
+.dark-mode .app-container {
+    background: transparent;
+    box-shadow: none;
+}
+
+.dark-mode .app-header,
+.dark-mode .task-progress-section,
+.dark-mode .input-container,
+.dark-mode .firebase-auth-gate {
+    border-color: var(--border);
+    background: var(--surface);
+}
+
+.dark-mode .app-header h1,
+.dark-mode #task-progress-label,
+.dark-mode #task-list li {
+    color: var(--text);
+}
+
+.dark-mode .app-brand p,
+.dark-mode .task-progress-heading,
+.dark-mode .sync-status,
+.dark-mode .task-option label {
+    color: var(--muted);
+}
+
+.dark-mode #task-progress {
+    background: var(--accent-soft);
+}
+
+.dark-mode .task-progress-fill,
+.dark-mode #add-btn {
+    background: var(--accent);
+}
+
+.dark-mode #add-btn:hover {
+    background: var(--accent-hover);
+}
+
+.dark-mode #task-input,
+.dark-mode .task-option input,
+.dark-mode .task-option select,
+.dark-mode #priority-select,
+.dark-mode .task-details-editor input,
+.dark-mode .task-details-editor select {
+    border-color: var(--border);
+    background: var(--surface-muted);
+    color: var(--text);
+}
+
+.dark-mode #task-list li {
+    border-color: var(--border);
+    background: var(--surface);
+}
+
+.dark-mode #task-list li.completed {
+    background: var(--surface-muted);
+}
+
+.dark-mode .task-details {
+    background: var(--surface-muted);
+    color: var(--muted);
+}
+
+.dark-mode #sort-priority-btn,
+.dark-mode .bottom-nav-item[aria-current="page"] {
+    border-color: var(--border);
+    background: var(--accent-soft);
+    color: #c7d2fe;
+}
+
+.dark-mode .bottom-nav {
+    border-color: var(--border);
+    background: var(--surface);
+}
+
+.dark-mode .google-sign-in-btn,
+.dark-mode .firebase-sign-out-btn {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
+
+@media (max-width: 480px) {
+    .app-container {
+        padding: 16px 0 24px;
+    }
+
+    .app-header {
+        padding: 14px;
+    }
+
+    .app-brand-mark {
+        flex-basis: 40px;
+        width: 40px;
+        height: 40px;
+    }
+
+    .app-header h1 {
+        font-size: 19px;
+    }
+
+    .app-brand p {
+        font-size: 12px;
+    }
+
+    .task-progress-section,
+    .input-container {
+        padding: 16px;
+    }
+
+    .input-container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #task-input,
+    .natural-date-preview,
+    .task-options-row,
+    #add-btn {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .task-options-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #add-btn {
+        width: 100%;
+    }
 }
