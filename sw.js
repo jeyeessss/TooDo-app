@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'todo-shell-v17';
+const SHELL_CACHE = 'todo-shell-v18';
 const RUNTIME_CACHE = 'todo-runtime-v1';
 const APP_ASSETS = [
     './',
@@ -14,6 +14,7 @@ const APP_ASSETS = [
     './collections.js',
     './task-storage.js',
     './bottom-nav.js',
+    './service-worker-registration.js',
     './firebase-client.js',
     './manifest.webmanifest',
     './icon.png'
@@ -64,10 +65,16 @@ self.addEventListener('fetch', event => {
             caches.open(SHELL_CACHE).then(cache => cache.put(request, responseCopy));
             return response;
         }).catch(async () => {
-            const fallbackPage = new URL(request.url).pathname.endsWith('/collections.html')
+            const pathname = new URL(request.url).pathname;
+            const pageName = pathname.endsWith('/collections.html')
                 ? './collections.html'
-                : './index.html';
-            const cachedPage = await caches.match(request) || await caches.match(fallbackPage);
+                : pathname.endsWith('/completed.html')
+                    ? './completed.html'
+                    : pathname.endsWith('/trash.html')
+                        ? './trash.html'
+                        : './index.html';
+            const cachedPage = await caches.match(request, { ignoreSearch: true })
+                || await caches.match(pageName);
             return cachedPage;
         }));
         return;
