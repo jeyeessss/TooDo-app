@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'todo-shell-v16';
+const SHELL_CACHE = 'todo-shell-v17';
 const RUNTIME_CACHE = 'todo-runtime-v1';
 const APP_ASSETS = [
     './',
@@ -75,14 +75,35 @@ self.addEventListener('fetch', event => {
 
     const isLocalAsset = requestUrl.origin === self.location.origin;
     const isCdnAsset = requestUrl.hostname === 'cdn.jsdelivr.net' || requestUrl.hostname === 'www.gstatic.com';
-    if (!isLocalAsset && !isCdnAsset) return;
+    if (isLocalAsset) {
+        event.respondWith((async () => {
+            try {
+                const response = await fetch(request);
+                if (response.ok || response.type === 'opaque') {
+                    try {
+                        const shellCache = await caches.open(SHELL_CACHE);
+                        await shellCache.put(request, response.clone());
+                    } catch (error) {
+                        console.warn('Could not update cached app asset:', request.url, error);
+                    }
+                }
+                return response;
+            } catch (error) {
+                const cached = await caches.match(request);
+                if (cached) return cached;
+                throw error;
+            }
+        })());
+        return;
+    }
+
+    if (!isCdnAsset) return;
 
     event.respondWith(caches.match(request).then(cached => {
         if (cached) return cached;
         return fetch(request).then(response => {
             if (response.ok || response.type === 'opaque') {
-                const cacheName = isLocalAsset ? SHELL_CACHE : RUNTIME_CACHE;
-                caches.open(cacheName).then(cache => cache.put(request, response.clone()));
+                caches.open(RUNTIME_CACHE).then(cache => cache.put(request, response.clone()));
             }
             return response;
         });
