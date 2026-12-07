@@ -49,6 +49,7 @@
     notificationButton.id = 'enable-notifications-btn';
     notificationButton.type = 'button';
     notificationButton.setAttribute('aria-label', 'Notifications');
+    notificationButton.title = 'View overdue and upcoming task reminders';
 
     const notificationIcon = document.createElement('span');
     notificationIcon.className = 'bottom-nav-icon';
@@ -72,13 +73,10 @@
     function updateNotificationCount() {
         const now = Date.now();
         const reminderLeadTime = 24 * 60 * 60 * 1000;
-        const dueGracePeriod = 5 * 60 * 1000;
         const reminderCount = todoTaskStore.getTasks().filter(task => {
             if (task.task_bucket !== 'active' || task.deleted_at || task._pendingDeleteForever || task.is_completed || !task.due_date) return false;
-            const timeUntilDue = new Date(task.due_date).getTime() - now;
-            return timeUntilDue > 0
-                ? timeUntilDue <= reminderLeadTime
-                : timeUntilDue >= -dueGracePeriod;
+            const dueTime = new Date(task.due_date).getTime();
+            return Number.isFinite(dueTime) && dueTime <= now + reminderLeadTime;
         }).length;
 
         notificationCount.textContent = reminderCount > 99 ? '99+' : String(reminderCount);
@@ -97,7 +95,7 @@
 
     if (pageName !== 'index.html' && pageName !== '') {
         notificationButton.addEventListener('click', () => {
-            window.location.href = 'index.html#notification-area';
+            window.location.href = 'index.html#notifications';
         });
     }
 })();

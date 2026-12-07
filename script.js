@@ -6,6 +6,11 @@ const taskList = document.getElementById('task-list');
 const sortPriorityBtn = document.getElementById('sort-priority-btn');
 const enableNotificationsBtn = document.getElementById('enable-notifications-btn');
 const notificationArea = document.getElementById('notification-area');
+const notificationPanel = document.getElementById('notifications');
+const notificationList = document.getElementById('notification-list');
+const notificationsEmpty = document.getElementById('notifications-empty');
+const closeNotificationsBtn = document.getElementById('close-notifications-btn');
+const enableBrowserNotificationsBtn = document.getElementById('enable-browser-notifications-btn');
 const themeToggleBtn = document.getElementById('theme-toggle');
 const taskProgress = document.getElementById('task-progress');
 const taskProgressFill = document.getElementById('task-progress-fill');
@@ -193,49 +198,95 @@ function checkDueDateReminders() {
     });
 }
 
-function updateNotificationsButton() {
-    if (!('Notification' in window)) {
-        enableNotificationsBtn.title = 'Browser notifications unavailable; view reminders';
-        return;
-    }
+function getReminderTasks() {
+    const now = Date.now();
+    const reminderCutoff = now + reminderLeadTimeMs;
 
-    if (Notification.permission === 'granted') {
-        enableNotificationsBtn.title = 'View reminders';
-    } else if (Notification.permission === 'denied') {
-        enableNotificationsBtn.title = 'Notifications blocked in browser settings';
-    } else {
-        enableNotificationsBtn.title = 'Enable reminders';
-    }
+    return getActiveTasks()
+        .filter(task => {
+            if (task.is_completed || !task.due_date) return false;
+            const dueTime = new Date(task.due_date).getTime();
+            return Number.isFinite(dueTime) && dueTime <= reminderCutoff;
+        })
+        .sort((a, b) => new Date(a.due_date).getTime() - new Date(b.due_date).getTime());
+}
+
+function renderNotifications() {
+    if (!notificationList || !notificationsEmpty) return;
+
+    const tasks = getReminderTasks();
+    notificationList.replaceChildren();
+    notificationsEmpty.hidden = tasks.length > 0;
+
+    tasks.forEach(task => {
+        const dueTime = new Date(task.due_date).getTime();
+        const isOverdue = dueTime < Date.now();
+        const item = document.createElement('li');
+        item.className = isOverdue
+            ? 'notification-item notification-item--overdue'
+            : 'notification-item';
+
+        const title = document.createElement('strong');
+        title.textContent = task.task;
+
+        const details = document.createElement('span');
+        details.className = 'notification-item-details';
+        details.textContent = `${isOverdue ? 'Overdue' : 'Due within 24 hours'} · ${formatDate(task.due_date)}`;
+
+        item.append(title, details);
+        notificationList.appendChild(item);
+    });
+}
+
+function showNotifications() {
+    if (!notificationPanel) return;
+    notificationPanel.hidden = false;
+    renderNotifications();
+    notificationPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 if (enableNotificationsBtn) {
-    enableNotificationsBtn.addEventListener('click', async () => {
-        notificationArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        if (!('Notification' in window)) {
-            updateNotificationsButton();
-            return;
-        }
+    enableNotificationsBtn.addEventListener('click', showNotifications);
+}
+if (closeNotificationsBtn) {
+    closeNotificationsBtn.addEventListener('click', () => {
+        notificationPanel.hidden = true;
+        enableNotificationsBtn?.focus();
+    });
+}
+function updateBrowserNotificationsButton() {
+    if (!enableBrowserNotificationsBtn) return;
+    if (!('Notification' in window)) {
+        enableBrowserNotificationsBtn.hidden = true;
+        return;
+    }
 
-        if (Notification.permission === 'granted') {
-            checkDueDateReminders();
-            return;
-        }
-        if (Notification.permission === 'denied') return;
+    enableBrowserNotificationsBtn.hidden = Notification.permission === 'granted';
+    enableBrowserNotificationsBtn.disabled = Notification.permission === 'denied';
+    enableBrowserNotificationsBtn.textContent = Notification.permission === 'denied'
+        ? 'Alerts blocked in browser settings'
+        : 'Enable browser alerts';
+}
 
+if (enableBrowserNotificationsBtn) {
+    enableBrowserNotificationsBtn.addEventListener('click', async () => {
+        if (!('Notification' in window)) return;
         try {
-            if (Notification.permission === 'default') {
-                await Notification.requestPermission();
-            }
-            updateNotificationsButton();
-            checkDueDateReminders();
+            await Notification.requestPermission();
+            updateBrowserNotificationsButton();
+            if (Notification.permission === 'granted') checkDueDateReminders();
         } catch (error) {
             console.error('Could not request notification permission:', error);
         }
     });
-    updateNotificationsButton();
+    updateBrowserNotificationsButton();
 }
+if (window.location.hash === '#notifications') showNotifications();
 
-setInterval(checkDueDateReminders, 60 * 1000);
+setInterval(() => {
+    checkDueDateReminders();
+    if (notificationPanel && !notificationPanel.hidden) renderNotifications();
+}, 60 * 1000);
 
 function parseNaturalTaskDate(text) {
     if (!window.chrono || !text.trim()) return null;
@@ -414,6 +465,7 @@ function getLiveRemainingTime(dueDateISO) {
 function renderTasks(tasks) {
     taskList.innerHTML = '';
     if (!tasks) return;
+    if (notificationPanel && !notificationPanel.hidden) renderNotifications();
 
     const completedCount = tasks.filter(task => task.is_completed).length;
     const completionPercent = tasks.length === 0 ? 0 : Math.round((completedCount / tasks.length) * 100);

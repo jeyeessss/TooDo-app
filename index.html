@@ -68,6 +68,20 @@
                     </div>
                 </section>
                 <p id="sync-status" class="sync-status" role="status" aria-live="polite">Loading saved tasks...</p>
+                <section id="notifications" class="notification-panel" aria-labelledby="notifications-title" hidden>
+                    <header class="notification-panel-header">
+                        <div>
+                            <h2 id="notifications-title">Notifications</h2>
+                            <p>Overdue tasks and tasks due within 24 hours</p>
+                        </div>
+                        <div class="notification-panel-actions">
+                            <button id="enable-browser-notifications-btn" class="notification-close-btn" type="button">Enable browser alerts</button>
+                            <button id="close-notifications-btn" class="notification-close-btn" type="button">Close</button>
+                        </div>
+                    </header>
+                    <p id="notifications-empty" class="notifications-empty" role="status" hidden>No notifications or tasks due yet.</p>
+                    <ul id="notification-list" class="notification-list" aria-label="Overdue and upcoming tasks"></ul>
+                </section>
                 <div id="notification-area" class="notification-area" aria-live="polite"></div>
 
         <section class="task-workspace" aria-label="Tasks">

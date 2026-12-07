@@ -231,6 +231,100 @@ h1 {
     margin-bottom: 8px;
 }
 
+.notification-panel {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #cfe2d2;
+    border-radius: 12px;
+    background: #fff;
+    color: #23332a;
+}
+
+.notification-panel[hidden] {
+    display: none;
+}
+
+.notification-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.notification-panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.notification-panel-header h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.notification-panel-header p {
+    margin: 4px 0 0;
+    color: #66766b;
+    font-size: 13px;
+}
+
+.notification-close-btn {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    border: 1px solid #cfe2d2;
+    border-radius: 8px;
+    background: #f0f7f1;
+    color: #27632c;
+    cursor: pointer;
+    font: inherit;
+}
+
+.notification-close-btn:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.notifications-empty {
+    margin: 0;
+    padding: 14px;
+    border-radius: 8px;
+    background: #f5f8f5;
+    color: #58675d;
+    text-align: center;
+}
+
+.notification-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.notification-item {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #dce9df;
+    border-left: 4px solid #16804a;
+    border-radius: 8px;
+    background: #f7fbf8;
+    overflow-wrap: anywhere;
+}
+
+.notification-item--overdue {
+    border-left-color: #bd514c;
+    background: #fff7f6;
+}
+
+.notification-item-details {
+    color: #66766b;
+    font-size: 12px;
+}
+
 .reminder-toast {
     display: flex;
     align-items: center;
@@ -1355,6 +1449,39 @@ li.expanded .task-details {
     color: #f5e7c2;
 }
 
+.dark-mode .notification-panel {
+    border-color: #334b3a;
+    background: #19251d;
+    color: #e8f1ea;
+}
+
+.dark-mode .notification-panel-header p,
+.dark-mode .notification-item-details {
+    color: #b0c2b5;
+}
+
+.dark-mode .notification-close-btn {
+    border-color: #3b6948;
+    background: #243a2a;
+    color: #b7e6c1;
+}
+
+.dark-mode .notifications-empty {
+    background: #202c24;
+    color: #c1d0c5;
+}
+
+.dark-mode .notification-item {
+    border-color: #334b3a;
+    border-left-color: #65b981;
+    background: #202c24;
+}
+
+.dark-mode .notification-item--overdue {
+    border-left-color: #ff8e86;
+    background: #332425;
+}
+
 .dark-mode .reminder-toast button {
     color: #f5e7c2;
 }
@@ -1888,6 +2015,7 @@ body {
 .dashboard-container > .app-header,
 .dashboard-container > .task-progress-section,
 .dashboard-container > .sync-status,
+.dashboard-container > .notification-panel,
 .dashboard-container > .notification-area {
     grid-column: 1 / -1;
     margin: 0;
