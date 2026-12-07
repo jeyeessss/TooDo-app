@@ -1,3 +1,37 @@
+@view-transition {
+    navigation: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root) {
+        animation: 160ms ease-out both page-fade-out;
+    }
+
+    ::view-transition-new(root) {
+        animation: 180ms ease-in both page-fade-in;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(root),
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 0s !important;
+    }
+}
+
+@keyframes page-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes page-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -1835,6 +1869,11 @@ body {
 .task-workspace > .task-toolbar {
     justify-content: flex-end;
     margin: 0;
+}
+
+.task-workspace > .task-toolbar #sort-priority-btn {
+    width: 100%;
+    min-height: 44px;
 }
 
 .task-workspace > #task-list {

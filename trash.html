@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#16804a">
     <title>Recently Deleted | To-Do</title>
+    <style>
+        html { background-color: #f0f7f1; }
+        html.dark-mode { background-color: #0f1912; }
+    </style>
+    <script>
+        try {
+            if (localStorage.getItem('todo-theme') === 'dark') {
+                document.documentElement.classList.add('dark-mode');
+            }
+        } catch (error) {
+            console.error('Could not restore the saved theme before page paint:', error);
+        }
+    </script>
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" href="icon.png">
